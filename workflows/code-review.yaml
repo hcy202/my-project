@@ -1,0 +1,71 @@
+# 代码审查工作流
+# 流程：多维度并行审查 → 汇总结果
+
+id: code-review
+name: "代码审查"
+description: "多维度并行代码审查：质量 + 安全 + 性能 + 测试"
+
+steps:
+  - id: review
+    name: "多维度审查"
+    type: parallel
+    children:
+      - id: quality
+        name: "质量审查"
+        type: agent-task
+        agent_type: reviewer
+        prompt: |
+          代码质量审查：
+          {{input}}
+
+          审查项：
+          - 可读性和命名
+          - 函数大小和职责
+          - 文件组织
+          - 错误处理
+          - 代码重复
+
+      - id: security
+        name: "安全审查"
+        type: agent-task
+        agent_type: reviewer
+        prompt: |
+          安全审查：
+          {{input}}
+
+          审查项：
+          - 输入验证
+          - SQL 注入
+          - XSS 漏洞
+          - 认证授权
+          - 密钥泄露
+
+      - id: perf
+        name: "性能审查"
+        type: agent-task
+        agent_type: reviewer
+        prompt: |
+          性能审查：
+          {{input}}
+
+          审查项：
+          - N+1 查询
+          - 缺失索引
+          - 无界查询
+          - 缺少缓存
+          - 内存泄漏
+
+      - id: testing
+        name: "测试审查"
+        type: agent-task
+        agent_type: tester
+        prompt: |
+          测试覆盖审查：
+          {{input}}
+
+          审查项：
+          - 测试覆盖率
+          - 边界条件
+          - 错误路径
+          - 集成测试
+          - 测试质量

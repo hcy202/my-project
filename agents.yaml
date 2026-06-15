@@ -1,0 +1,45 @@
+# Agent 角色定义
+# 定义集群中可用的 Agent 类型及其能力
+
+agents:
+  - role: "architect"
+    name: "架构师"
+    description: "系统架构设计和技术决策"
+    skills: ["planner", "architect", "software-architect"]
+    priority: 1
+    max_tasks: 2
+
+  - role: "coder"
+    name: "开发者"
+    description: "代码实现和功能开发"
+    skills: ["code-reviewer", "tdd-guide", "senior-developer"]
+    priority: 2
+    max_tasks: 3
+
+  - role: "reviewer"
+    name: "审查员"
+    description: "代码审查和质量检查"
+    skills: ["code-reviewer", "security-reviewer", "typescript-reviewer"]
+    priority: 2
+    max_tasks: 3
+
+  - role: "tester"
+    name: "测试员"
+    description: "测试验证和质量保证"
+    skills: ["tdd-guide", "e2e-runner", "test-results-analyzer"]
+    priority: 3
+    max_tasks: 2
+
+  - role: "devops"
+    name: "运维工程师"
+    description: "构建、部署和基础设施"
+    skills: ["build-error-resolver", "devops-automator", "sre"]
+    priority: 2
+    max_tasks: 2
+
+  - role: "researcher"
+    name: "研究员"
+    description: "技术调研和方案评估"
+    skills: ["docs-lookup", "code-explorer", "codebase-onboarding-engineer"]
+    priority: 3
+    max_tasks: 2

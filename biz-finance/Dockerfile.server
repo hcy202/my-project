@@ -1,0 +1,49 @@
+FROM node:20-alpine AS base
+
+# 安装 pnpm
+RUN npm install -g pnpm
+
+# 构建阶段
+FROM base AS builder
+
+WORKDIR /app
+
+# 复制依赖文件
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY packages/shared/package.json ./packages/shared/
+COPY packages/database/package.json ./packages/database/
+COPY apps/server/package.json ./apps/server/
+
+# 安装依赖
+RUN pnpm install --frozen-lockfile
+
+# 复制源代码
+COPY packages/ ./packages/
+COPY apps/server/ ./apps/server/
+COPY tsconfig.base.json ./
+
+# 生成 Prisma Client
+RUN cd packages/database && pnpm db:generate
+
+# 构建
+RUN cd apps/server && pnpm build
+
+# 生产阶段
+FROM base AS production
+
+WORKDIR /app
+
+# 复制构建产物
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/packages/database/node_modules ./packages/database/node_modules
+COPY --from=builder /app/apps/server/node_modules ./apps/server/node_modules
+COPY --from=builder /app/packages/database/prisma ./packages/database/prisma
+COPY --from=builder /app/packages/database/index.js ./packages/database/index.js
+COPY --from=builder /app/apps/server/dist ./apps/server/dist
+COPY --from=builder /app/packages/shared ./packages/shared
+
+# 暴露端口
+EXPOSE 3001
+
+# 启动命令
+CMD ["node", "apps/server/dist/index.js"]

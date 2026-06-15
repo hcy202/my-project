@@ -1,0 +1,19 @@
+{
+  "name": "claude-cluster",
+  "version": "1.0.0",
+  "description": "Claude Cluster - 多Agent协作、并行任务处理、API负载均衡",
+  "type": "module",
+  "main": "src/index.js",
+  "bin": {
+    "claude-cluster": "./task-cli.js"
+  },
+  "scripts": {
+    "start": "node task-cli.js",
+    "gateway": "node src/load-balancer.js",
+    "dashboard": "node src/dashboard.js",
+    "test": "node test-cluster.js"
+  },
+  "dependencies": {
+    "yaml": "^2.7.0"
+  }
+}

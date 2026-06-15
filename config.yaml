@@ -1,0 +1,51 @@
+# Claude 集群配置
+cluster:
+  name: "claude-cluster-local"
+  version: "1.0.0"
+
+# 负载均衡配置
+load_balancer:
+  port: 8800
+  host: "127.0.0.1"
+  algorithm: "weighted-round-robin"  # round-robin | weighted-round-robin | least-connections
+  health_check:
+    interval_ms: 30000
+    timeout_ms: 5000
+    unhealthy_threshold: 3
+    healthy_threshold: 2
+  retry:
+    max_retries: 3
+    retry_delay_ms: 1000
+    retry_on_status: [429, 500, 502, 503, 504]
+
+# 任务调度配置
+dispatcher:
+  max_concurrency: 5
+  task_timeout_ms: 300000
+  retry_failed: true
+  max_retries: 2
+  queue_file: "data/task-queue.json"
+
+# Agent 池配置
+agent_pool:
+  max_agents: 10
+  idle_timeout_ms: 600000
+  agent_types:
+    - name: "coder"
+      description: "代码实现"
+      concurrency: 3
+    - name: "reviewer"
+      description: "代码审查"
+      concurrency: 2
+    - name: "tester"
+      description: "测试验证"
+      concurrency: 2
+    - name: "architect"
+      description: "架构设计"
+      concurrency: 1
+
+# 监控配置
+monitoring:
+  metrics_port: 8801
+  dashboard_refresh_ms: 2000
+  log_file: "data/cluster.log"

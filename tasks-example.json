@@ -1,0 +1,41 @@
+[
+  {
+    "type": "architect",
+    "payload": {
+      "prompt": "设计一个用户认证系统，支持 JWT + OAuth2"
+    },
+    "priority": 3
+  },
+  {
+    "type": "coder",
+    "payload": {
+      "prompt": "实现 JWT token 生成和验证工具函数"
+    },
+    "priority": 5,
+    "dependsOn": []
+  },
+  {
+    "type": "coder",
+    "payload": {
+      "prompt": "实现 OAuth2 GitHub 登录集成"
+    },
+    "priority": 5,
+    "dependsOn": []
+  },
+  {
+    "type": "reviewer",
+    "payload": {
+      "prompt": "审查认证模块的安全性和代码质量"
+    },
+    "priority": 4,
+    "dependsOn": []
+  },
+  {
+    "type": "tester",
+    "payload": {
+      "prompt": "为认证模块编写单元测试和集成测试"
+    },
+    "priority": 6,
+    "dependsOn": []
+  }
+]

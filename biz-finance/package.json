@@ -1,0 +1,28 @@
+{
+  "name": "biz-finance",
+  "version": "0.1.0",
+  "private": true,
+  "description": "小微企业财务管理系统",
+  "scripts": {
+    "dev": "pnpm --filter @biz-finance/desktop dev",
+    "dev:server": "pnpm --filter @biz-finance/server dev",
+    "build": "pnpm --filter @biz-finance/desktop build",
+    "db:migrate": "pnpm --filter @biz-finance/database db:migrate",
+    "db:seed": "pnpm --filter @biz-finance/database db:seed",
+    "db:studio": "pnpm --filter @biz-finance/database db:studio",
+    "lint": "eslint . --ext .ts,.tsx",
+    "format": "prettier --write .",
+    "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "eslint": "^8.57.0",
+    "prettier": "^3.2.0",
+    "typescript": "^5.4.0"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}

@@ -1,0 +1,226 @@
+// 小微企业财务管理系统 - 数据库模型
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// 公司信息
+model Company {
+  id          String   @id @default(cuid())
+  name        String
+  taxNumber   String?
+  address     String?
+  phone       String?
+  bankAccount String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  accounts    Account[]
+  customers   Customer[]
+  suppliers   Supplier[]
+  invoices    Invoice[]
+  receivables Receivable[]
+  payables    Payable[]
+  users       User[]
+}
+
+// 会计科目
+model Account {
+  id        String  @id @default(cuid())
+  code      String
+  name      String
+  type      String  // ASSET, LIABILITY, EQUITY, COST, REVENUE
+  parentId  String?
+  level     Int     @default(1)
+  companyId String
+
+  company   Company  @relation(fields: [companyId], references: [id])
+  parent    Account? @relation("AccountTree", fields: [parentId], references: [id])
+  children  Account[] @relation("AccountTree")
+
+  @@unique([code, companyId])
+  @@index([companyId])
+}
+
+// 客户
+model Customer {
+  id          String   @id @default(cuid())
+  name        String
+  contact     String?
+  phone       String?
+  email       String?
+  address     String?
+  taxNumber   String?
+  companyId   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  company     Company      @relation(fields: [companyId], references: [id])
+  invoices    Invoice[]
+  receivables Receivable[]
+
+  @@index([companyId])
+}
+
+// 供应商
+model Supplier {
+  id          String   @id @default(cuid())
+  name        String
+  contact     String?
+  phone       String?
+  email       String?
+  address     String?
+  taxNumber   String?
+  companyId   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  company     Company   @relation(fields: [companyId], references: [id])
+  invoices    Invoice[]
+  payables    Payable[]
+
+  @@index([companyId])
+}
+
+// 发票
+model Invoice {
+  id          String   @id @default(cuid())
+  number      String
+  type        String   // INPUT, OUTPUT
+  date        DateTime
+  amount      Decimal  @default(0)
+  taxAmount   Decimal  @default(0)
+  totalAmount Decimal  @default(0)
+  status      String   @default("DRAFT") // DRAFT, ISSUED, RECEIVED, CANCELLED
+  remark      String?
+  companyId   String
+  customerId  String?
+  supplierId  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  company     Company    @relation(fields: [companyId], references: [id])
+  customer    Customer?  @relation(fields: [customerId], references: [id])
+  supplier    Supplier?  @relation(fields: [supplierId], references: [id])
+  items       InvoiceItem[]
+
+  @@index([companyId, type])
+  @@index([companyId, date])
+  @@index([customerId])
+  @@index([supplierId])
+}
+
+// 发票明细
+model InvoiceItem {
+  id        String  @id @default(cuid())
+  name      String
+  spec      String?
+  unit      String?
+  quantity  Decimal @default(0)
+  price     Decimal @default(0)
+  amount    Decimal @default(0)
+  taxRate   Decimal @default(0)
+  taxAmount Decimal @default(0)
+  invoiceId String
+
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId])
+}
+
+// 应收账款
+model Receivable {
+  id         String   @id @default(cuid())
+  amount     Decimal
+  dueDate    DateTime
+  status     String   @default("PENDING") // PENDING, PARTIAL, PAID, OVERDUE
+  paidAmount Decimal  @default(0)
+  remark     String?
+  companyId  String
+  customerId String
+  invoiceId  String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  company    Company             @relation(fields: [companyId], references: [id])
+  customer   Customer            @relation(fields: [customerId], references: [id])
+  payments   ReceivablePayment[]
+
+  @@index([companyId, status])
+  @@index([companyId, dueDate])
+  @@index([customerId])
+}
+
+// 应收收款记录
+model ReceivablePayment {
+  id           String   @id @default(cuid())
+  amount       Decimal
+  date         DateTime
+  method       String   // BANK, CASH, WECHAT, ALIPAY
+  remark       String?
+  receivableId String
+  createdAt    DateTime @default(now())
+
+  receivable   Receivable @relation(fields: [receivableId], references: [id])
+
+  @@index([receivableId])
+}
+
+// 应付账款
+model Payable {
+  id         String   @id @default(cuid())
+  amount     Decimal
+  dueDate    DateTime
+  status     String   @default("PENDING") // PENDING, PARTIAL, PAID, OVERDUE
+  paidAmount Decimal  @default(0)
+  remark     String?
+  companyId  String
+  supplierId String
+  invoiceId  String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  company    Company          @relation(fields: [companyId], references: [id])
+  supplier   Supplier         @relation(fields: [supplierId], references: [id])
+  payments   PayablePayment[]
+
+  @@index([companyId, status])
+  @@index([companyId, dueDate])
+  @@index([supplierId])
+}
+
+// 应付付款记录
+model PayablePayment {
+  id        String   @id @default(cuid())
+  amount    Decimal
+  date      DateTime
+  method    String   // BANK, CASH, WECHAT, ALIPAY
+  remark    String?
+  payableId String
+  createdAt DateTime @default(now())
+
+  payable   Payable @relation(fields: [payableId], references: [id])
+
+  @@index([payableId])
+}
+
+// 用户
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  password  String
+  name      String
+  role      String   @default("USER") // ADMIN, USER, VIEWER
+  companyId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  company   Company @relation(fields: [companyId], references: [id])
+
+  @@index([companyId])
+}

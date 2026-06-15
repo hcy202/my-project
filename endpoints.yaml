@@ -1,0 +1,42 @@
+# Claude API 端点注册
+# 支持多个 provider，负载均衡器会按权重分发请求
+
+endpoints:
+  - id: "mimo-1"
+    name: "MiMo 节点1"
+    url: "https://token-plan-cn.xiaomimimo.com/anthropic"
+    api_key: "tp-cu32b6z2y2mfu9o2mcus48fn96d6rgsaha4xdog8lhxxli82"
+    weight: 1
+    max_concurrency: 10
+    timeout_ms: 120000
+    models:
+      - "mimo-v2.5-pro"
+      - "mimo-v2.5-pro[1M]"
+    headers:
+      "anthropic-version": "2023-06-01"
+
+  - id: "mimo-2"
+    name: "MiMo 节点2"
+    url: "https://token-plan-cn.xiaomimimo.com/anthropic"
+    api_key: "tp-cuwcqof18ndr5v8x65waw80shi5rtu29ws6rvq9t542pnoyy"
+    weight: 1
+    max_concurrency: 10
+    timeout_ms: 120000
+    models:
+      - "mimo-v2.5-pro"
+      - "mimo-v2.5-pro[1M]"
+    headers:
+      "anthropic-version": "2023-06-01"
+
+  - id: "mimo-3"
+    name: "MiMo 节点3"
+    url: "https://token-plan-cn.xiaomimimo.com/anthropic"
+    api_key: "tp-cv71xjgvplos1of71pwfcubk3epzuf7xcnyqaqebxhqruh2e"
+    weight: 1
+    max_concurrency: 10
+    timeout_ms: 120000
+    models:
+      - "mimo-v2.5-pro"
+      - "mimo-v2.5-pro[1M]"
+    headers:
+      "anthropic-version": "2023-06-01"
